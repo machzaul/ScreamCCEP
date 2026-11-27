@@ -1,0 +1,75 @@
+/* ==========================================================================
+   HERO POWER BOOST — Design System Tokens & Local Fonts
+   100% offline-safe local WOFF fonts and Coca-Cola Europacific Partners theme.
+   ========================================================================== */
+
+@font-face {
+  font-family: "The Bold Font";
+  font-weight: 100 900;
+  src: url("/fonts/the-bold-font.woff") format("woff");
+  font-display: block;
+}
+
+@font-face {
+  font-family: "CCEP Rhythm";
+  font-weight: 100 900;
+  src: url("/fonts/ccep-rhythm.woff") format("woff");
+  font-display: block;
+}
+
+@font-face {
+  font-family: "CCEP Rhythm Narrow";
+  font-weight: 100 900;
+  src: url("/fonts/ccep-rhythm-narrow.woff") format("woff");
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Anton";
+  src: url("/fonts/anton.woff") format("woff");
+  font-display: block;
+}
+
+:root {
+  /* Reference Palette */
+  --ink: #050001;
+  --coke: #e4000f;
+  --ember: #ff2b36;
+  --chrome: #f2efef;
+  --steel: #b3a8a9;
+  --gold: #ffc93c;
+  --line: rgba(255, 220, 215, 0.18);
+  --glass: rgba(12, 0, 3, 0.74);
+
+  /* Reference Typography */
+  --f-display: "The Bold Font", "Impact", sans-serif;
+  --f-label: "CCEP Rhythm Narrow", "Arial Narrow", sans-serif;
+  --f-body: "CCEP Rhythm", "Segoe UI", system-ui, sans-serif;
+  --f-plaque: "Anton", "Impact", sans-serif;
+
+  color-scheme: dark;
+
+  /* Compatibility Aliases for Existing Utilities */
+  --bg-stage: var(--ink);
+  --bg-surface: #140306;
+  --bg-surface-elevated: #22080c;
+  --bg-overlay: rgba(5, 0, 1, 0.86);
+  --border-subtle: #3a1418;
+  --border-strong: rgba(228, 0, 15, 0.55);
+  --border-danger: rgba(255, 43, 54, 0.65);
+  --text-primary: var(--chrome);
+  --text-secondary: #d9cfcf;
+  --text-muted: var(--steel);
+  --accent-cyan: var(--gold);
+  --accent-cyan-dim: rgba(255, 201, 60, 0.16);
+  --accent-green: #22d36b;
+  --accent-green-dim: rgba(34, 211, 107, 0.16);
+  --accent-amber: var(--gold);
+  --accent-amber-dim: rgba(255, 201, 60, 0.18);
+  --accent-crimson: var(--coke);
+  --accent-crimson-dim: rgba(228, 0, 15, 0.18);
+  --font-display: var(--f-display);
+  --font-mono: 'Cascadia Mono', 'Consolas', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --ease-arcade: cubic-bezier(0.16, 1, 0.3, 1);
+}
