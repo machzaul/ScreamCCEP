@@ -775,6 +775,66 @@ export function OperatorPanel({
             )}
           </section>
 
+          {/* Logo Horizontal Squeeze (Mepet X) */}
+          <section className="space-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-stage)] p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-xs font-bold tracking-[0.14em] text-[var(--text-muted)] uppercase">
+                Kompresi Logo (Mepet X)
+              </h3>
+              <span className="font-mono text-xs font-bold text-[var(--accent-cyan)] tabular-nums">
+                {config.stageSqueezeX === 0
+                  ? 'Asli (1:1)'
+                  : `-${config.stageSqueezeX}% (X: ${(1 - config.stageSqueezeX / 100).toFixed(2)})`}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-4 gap-2">
+              {[
+                { value: 0, label: 'Asli' },
+                { value: 10, label: '-10%' },
+                { value: 15, label: '-15%' },
+                { value: 20, label: '-20%' },
+              ].map((opt) => {
+                const active = config.stageSqueezeX === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => onUpdateConfig({ stageSqueezeX: opt.value })}
+                    className={`min-h-[36px] rounded-lg border px-2 text-xs font-bold uppercase transition ${
+                      active
+                        ? 'border-[var(--accent-cyan)] bg-[var(--accent-cyan-dim)] text-[var(--accent-cyan)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div>
+              <div className="mb-1 flex items-center justify-between text-[11px]">
+                <label htmlFor="stage-squeeze-x-range" className="text-[var(--text-secondary)]">
+                  Atur halus lebar logo (hanya logo kiri &amp; kanan)
+                </label>
+                <span className="font-mono text-[var(--text-muted)] tabular-nums">
+                  {config.stageSqueezeX}%
+                </span>
+              </div>
+              <input
+                id="stage-squeeze-x-range"
+                type="range"
+                min={0}
+                max={35}
+                step={1}
+                value={config.stageSqueezeX}
+                onChange={(e) => onUpdateConfig({ stageSqueezeX: Number(e.target.value) })}
+                className="w-full accent-[var(--accent-cyan)]"
+              />
+            </div>
+          </section>
+
           {/* Session Control & Timing */}
           <section className="space-y-3">
             <div className="flex items-center justify-between">

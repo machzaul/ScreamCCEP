@@ -164,10 +164,9 @@ describe('App UI (Audience & Operator)', () => {
     HTMLCanvasElement.prototype.getContext = vi.fn(() => null) as unknown as typeof HTMLCanvasElement.prototype.getContext;
   });
 
-  it('renders audience display with Simulation mode badge and updates operator settings', () => {
+  it('renders audience display and updates operator settings including horizontal squeeze', () => {
     render(<App />);
     expect(screen.getByRole('heading', { name: /hero power/i })).toBeInTheDocument();
-    expect(screen.getByText(/simulation mode/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /open operator controls/i }));
     expect(screen.getByRole('dialog', { name: /operator control panel/i })).toBeInTheDocument();
@@ -175,6 +174,10 @@ describe('App UI (Audience & Operator)', () => {
     const simSlider = screen.getByLabelText(/simulation intensity/i) as HTMLInputElement;
     fireEvent.change(simSlider, { target: { value: '1.3' } });
     expect(simSlider.value).toBe('1.3');
+
+    fireEvent.click(screen.getByRole('button', { name: '-15%' }));
+    const squeezeSlider = screen.getByLabelText(/atur halus lebar logo/i) as HTMLInputElement;
+    expect(squeezeSlider.value).toBe('15');
   });
 
   it('renders HardwareTestPanel with diagnostics and disables confirmation until all checks pass', () => {

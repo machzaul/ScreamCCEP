@@ -4,6 +4,7 @@ interface AudienceLayoutProps {
   stageRef: React.RefObject<HTMLDivElement | null>;
   shakeRef: React.RefObject<HTMLDivElement | null>;
   dip: boolean;
+  stageSqueezeX?: number;
   header: ReactNode;
   copy: ReactNode;
   bottle: ReactNode;
@@ -17,6 +18,7 @@ export const AudienceLayout: React.FC<AudienceLayoutProps> = ({
   stageRef,
   shakeRef,
   dip,
+  stageSqueezeX = 0,
   header,
   copy,
   bottle,
@@ -26,15 +28,17 @@ export const AudienceLayout: React.FC<AudienceLayoutProps> = ({
   operatorDrawer,
 }) => {
   useEffect(() => {
+    const logoScaleX = Math.max(0.5, Math.min(1, 1 - stageSqueezeX / 100));
     const fit = () => {
       if (!stageRef.current) return;
       const k = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
       stageRef.current.style.transform = `translate(-50%, -50%) scale(${k})`;
+      stageRef.current.style.setProperty('--logo-scale-x', logoScaleX.toFixed(4));
     };
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
-  }, [stageRef]);
+  }, [stageRef, stageSqueezeX]);
 
   return (
     <>

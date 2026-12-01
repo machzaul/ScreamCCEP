@@ -410,6 +410,7 @@ function AudienceStageApp() {
       stageRef={stageRef}
       shakeRef={shakeRef}
       dip={dip}
+      stageSqueezeX={config.stageSqueezeX}
       header={
         <ScreamHeader
           onOpenOperator={() => setIsOperatorOpen(true)}

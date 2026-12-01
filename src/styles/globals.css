@@ -121,6 +121,8 @@
 .ccep {
   height: 56px;
   width: auto;
+  transform: scaleX(var(--logo-scale-x, 1));
+  transform-origin: left center;
 }
 
 .head-r {
@@ -132,6 +134,8 @@
 .rally100 {
   height: 52px;
   width: auto;
+  transform: scaleX(var(--logo-scale-x, 1));
+  transform-origin: right center;
 }
 
 /* Left Copy */

@@ -93,6 +93,8 @@ export interface OperatorConfig {
   graphHistorySec: number;
   /** Active simulation profile */
   simulationProfile: SimulationProfile;
+  /** Horizontal stage/logo squeeze percentage (0 = original 1:1, 10/15/20 = narrower X) */
+  stageSqueezeX: number;
 }
 
 export interface SessionResult {

@@ -21,6 +21,7 @@ export const DEFAULT_OPERATOR_CONFIG: OperatorConfig = {
   sessionDurationSec: 10,
   graphHistorySec: 6,
   simulationProfile: 'REALISTIC_SCREAM',
+  stageSqueezeX: 0,
 };
 
 export function loadOperatorConfig(): OperatorConfig {
@@ -66,6 +67,12 @@ export function loadOperatorConfig(): OperatorConfig {
       graphHistorySec: [4, 6, 10].includes(Number(parsed.graphHistorySec))
         ? Number(parsed.graphHistorySec)
         : DEFAULT_OPERATOR_CONFIG.graphHistorySec,
+      stageSqueezeX: clampNumber(
+        parsed.stageSqueezeX,
+        0,
+        35,
+        DEFAULT_OPERATOR_CONFIG.stageSqueezeX
+      ),
     };
   } catch {
     return DEFAULT_OPERATOR_CONFIG;
