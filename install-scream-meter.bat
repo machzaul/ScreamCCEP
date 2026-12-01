@@ -23,7 +23,7 @@ if errorlevel 1 goto :error
 
 echo.
 echo [3/3] Starting Scream Meter...
-call "%~dp0scripts\start-scream-meter.bat"
+call "%~dp0start.bat"
 if errorlevel 1 goto :error
 
 echo.
