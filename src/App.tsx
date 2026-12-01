@@ -412,8 +412,6 @@ function AudienceStageApp() {
       dip={dip}
       header={
         <ScreamHeader
-          mode={config.inputMode === 'SIMULATED' ? 'simulated' : 'live'}
-          connectionStatus={connectionStatus}
           onOpenOperator={() => setIsOperatorOpen(true)}
         />
       }

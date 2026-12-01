@@ -129,57 +129,6 @@
   gap: 22px;
 }
 
-.chip {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 52px;
-  padding: 0 18px;
-  box-sizing: border-box;
-  background: rgba(10, 0, 2, 0.7);
-  border: 1px solid var(--line);
-  font-family: var(--f-label);
-  font-weight: 800;
-  font-size: 16px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--chrome);
-}
-
-.chip i {
-  display: inline-block;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--coke);
-  box-shadow: 0 0 12px var(--coke);
-  animation: blink 1.2s steps(2) infinite;
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0.2;
-  }
-}
-
-.chip.mic i {
-  background: #6b6162;
-  box-shadow: none;
-  animation: none;
-}
-
-.chip.mic.on i {
-  background: #22d36b;
-  box-shadow: 0 0 10px #22d36b;
-  animation: none;
-}
-
-.chip.mic.demo i {
-  background: var(--gold);
-  box-shadow: 0 0 10px var(--gold);
-  animation: blink 1.2s steps(2) infinite;
-}
-
 .rally100 {
   height: 52px;
   width: auto;
