@@ -124,7 +124,7 @@ export function OperatorPanel({
     if (!isOpen || typeof fetch === 'undefined') return;
     let active = true;
     const refreshLanIps = () => {
-      fetch('/api/sync/info')
+      fetch('/api/sync/info', { cache: 'no-store' })
         .then((res) => (res.ok ? res.json() : null))
         .then((data: { ips?: string[] } | null) => {
           if (active && Array.isArray(data?.ips)) {
@@ -269,6 +269,9 @@ export function OperatorPanel({
             <Wifi className="h-3.5 w-3.5 shrink-0 text-[#ffc93c]" />
             <span className="shrink-0 font-bold text-[#b3a8a9] uppercase">Operator (LAN):</span>
             <code className="truncate font-mono text-[#ffc93c] select-all">{operatorLanUrl}</code>
+            {lanIps.length === 0 && (
+              <span className="shrink-0 text-[10px] text-[#ff6b6b]">(IP LAN belum terbaca)</span>
+            )}
           </div>
           <button
             type="button"

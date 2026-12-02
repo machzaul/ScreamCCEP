@@ -35,11 +35,18 @@ function attachLanSyncMiddleware(middlewares: Connect.Server) {
     for (const entries of Object.values(nets)) {
       if (!entries) continue;
       for (const net of entries) {
-        if (net.family === 'IPv4' && !net.internal) {
+        const fam = String(net.family);
+        if ((fam === 'IPv4' || fam === '4') && !net.internal) {
           ips.push(net.address);
         }
       }
     }
+    // Prefer standard private LAN ranges (192.168.x.x, 10.x.x.x) first
+    ips.sort((a, b) => {
+      const score = (ip: string) =>
+        ip.startsWith('192.168.') ? 0 : ip.startsWith('10.') ? 1 : ip.startsWith('169.254.') ? 3 : 2;
+      return score(a) - score(b);
+    });
     res.setHeader('Content-Type', 'application/json');
     res.setHeader('Cache-Control', 'no-store');
     res.end(JSON.stringify({ ips }));
@@ -160,6 +167,13 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        navigateFallbackDenylist: [/^\/api\//],
+        runtimeCaching: [
+          {
+            urlPattern: /^\/api\//,
+            handler: 'NetworkOnly',
+          },
+        ],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
