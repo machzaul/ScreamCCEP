@@ -16,6 +16,7 @@ import {
   type SyncedAudienceState,
   type SyncToAudienceMessage,
   type SyncToOperatorMessage,
+  type TabSyncChannel,
 } from './services/sync/tabSync';
 
 function isOperatorViewRoute(): boolean {
@@ -288,7 +289,7 @@ function AudienceStageApp() {
     resetSession,
   };
 
-  const syncChannelRef = useRef<BroadcastChannel | null>(null);
+  const syncChannelRef = useRef<TabSyncChannel | null>(null);
   const lastBroadcastMsRef = useRef(0);
 
   useEffect(() => {

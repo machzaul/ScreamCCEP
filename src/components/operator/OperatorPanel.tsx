@@ -3,7 +3,9 @@ import {
   Activity,
   AlertCircle,
   AlertTriangle,
+  Check,
   CheckCircle2,
+  Copy,
   ExternalLink,
   Maximize2,
   Mic,
@@ -16,6 +18,7 @@ import {
   Sliders,
   Square,
   Volume2,
+  Wifi,
   X,
 } from 'lucide-react';
 import { ENVIRONMENT_PRESETS, SENSITIVITY_PRESETS } from '../../features/audio-engine/presets';
@@ -114,6 +117,53 @@ export function OperatorPanel({
   onResetSession,
 }: OperatorPanelProps) {
   const [confirmReset, setConfirmReset] = useState(false);
+  const [lanIps, setLanIps] = useState<string[]>([]);
+  const [copiedUrl, setCopiedUrl] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen || typeof fetch === 'undefined') return;
+    let active = true;
+    const refreshLanIps = () => {
+      fetch('/api/sync/info')
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: { ips?: string[] } | null) => {
+          if (active && Array.isArray(data?.ips)) {
+            setLanIps(data.ips);
+          }
+        })
+        .catch(() => {
+          // Ignore if running offline or in test environment
+        });
+    };
+    refreshLanIps();
+    const id = window.setInterval(refreshLanIps, 5000);
+    window.addEventListener('online', refreshLanIps);
+    return () => {
+      active = false;
+      window.clearInterval(id);
+      window.removeEventListener('online', refreshLanIps);
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!copiedUrl) return;
+    const id = window.setTimeout(() => setCopiedUrl(false), 2000);
+    return () => window.clearTimeout(id);
+  }, [copiedUrl]);
+
+  const operatorLanUrl = (() => {
+    if (typeof window === 'undefined') return '/?view=operator';
+    const portSuffix = window.location.port ? `:${window.location.port}` : '';
+    const primaryIp = lanIps[0];
+    if (primaryIp) {
+      return `${window.location.protocol}//${primaryIp}${portSuffix}/?view=operator`;
+    }
+    return `${window.location.origin}/?view=operator`;
+  })();
+
+  const handleCopyLanUrl = () => {
+    navigator.clipboard?.writeText(operatorLanUrl).then(() => setCopiedUrl(true)).catch(() => {});
+  };
 
   useEffect(() => {
     if (!confirmReset) return;
@@ -192,6 +242,23 @@ export function OperatorPanel({
             </button>
           </div>
         )}
+      </div>
+
+      {/* LAN Operator URL Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3a1418] bg-[#0d0204] px-5 py-2 text-xs">
+        <div className="flex min-w-0 items-center gap-2">
+          <Wifi className="h-3.5 w-3.5 shrink-0 text-[#22d36b]" />
+          <span className="shrink-0 font-bold text-[#b3a8a9] uppercase">URL Operator LAN:</span>
+          <code className="truncate font-mono text-[#ffc93c] select-all">{operatorLanUrl}</code>
+        </div>
+        <button
+          type="button"
+          onClick={handleCopyLanUrl}
+          className="flex shrink-0 items-center gap-1 rounded border border-[#5a1d24] bg-[#22080c] px-2 py-1 text-[11px] font-bold text-[#f4eded] uppercase hover:border-[#e4000f]"
+        >
+          {copiedUrl ? <Check className="h-3 w-3 text-[#22d36b]" /> : <Copy className="h-3 w-3" />}
+          <span>{copiedUrl ? 'Copied' : 'Copy'}</span>
+        </button>
       </div>
 
       {/* Scrollable Body */}

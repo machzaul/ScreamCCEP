@@ -7,6 +7,7 @@ import {
   type SyncedAudienceState,
   type SyncToAudienceMessage,
   type SyncToOperatorMessage,
+  type TabSyncChannel,
 } from '../../services/sync/tabSync';
 import type { EnvironmentPresetId, OperatorConfig, TelemetrySnapshot } from '../../types/scream';
 import { OperatorPanel } from './OperatorPanel';
@@ -30,7 +31,7 @@ export function OperatorPage() {
   const [localConfig, setLocalConfig] = useState<OperatorConfig>(() => loadOperatorConfig());
   const [audienceState, setAudienceState] = useState<SyncedAudienceState | null>(null);
   const [lastSyncAt, setLastSyncAt] = useState<number>(0);
-  const channelRef = useRef<BroadcastChannel | null>(null);
+  const channelRef = useRef<TabSyncChannel | null>(null);
 
   useEffect(() => {
     document.body.classList.add('op');
