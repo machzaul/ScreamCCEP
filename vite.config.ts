@@ -1,20 +1,31 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
 import { networkInterfaces } from 'node:os';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, type Connect, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-function attachLanSyncMiddleware(middlewares: {
-  use: (
-    path: string,
-    handler: (req: IncomingMessage, res: ServerResponse, next: () => void) => void,
-  ) => void;
-}) {
-  const clients = new Set<ServerResponse>();
+interface LanReq {
+  method?: string;
+  on: (event: string, listener: (arg: { toString: (encoding: string) => string }) => void) => void;
+  destroy: () => void;
+}
+
+interface LanRes {
+  statusCode: number;
+  writableEnded: boolean;
+  writeHead: (statusCode: number, headers: Record<string, string>) => void;
+  setHeader: (name: string, value: string) => void;
+  write: (chunk: string) => void;
+  end: (data?: string) => void;
+}
+
+function attachLanSyncMiddleware(middlewares: Connect.Server) {
+  const clients = new Set<LanRes>();
   let lastStateSyncPayload: string | null = null;
 
-  middlewares.use('/api/sync/info', (req, res, next) => {
+  middlewares.use('/api/sync/info', (rawReq, rawRes, next) => {
+    const req = rawReq as unknown as LanReq;
+    const res = rawRes as unknown as LanRes;
     if (req.method !== 'GET') {
       next();
       return;
@@ -34,7 +45,9 @@ function attachLanSyncMiddleware(middlewares: {
     res.end(JSON.stringify({ ips }));
   });
 
-  middlewares.use('/api/sync/events', (req, res, next) => {
+  middlewares.use('/api/sync/events', (rawReq, rawRes, next) => {
+    const req = rawReq as unknown as LanReq;
+    const res = rawRes as unknown as LanRes;
     if (req.method !== 'GET') {
       next();
       return;
@@ -63,13 +76,15 @@ function attachLanSyncMiddleware(middlewares: {
     });
   });
 
-  middlewares.use('/api/sync/send', (req, res, next) => {
+  middlewares.use('/api/sync/send', (rawReq, rawRes, next) => {
+    const req = rawReq as unknown as LanReq;
+    const res = rawRes as unknown as LanRes;
     if (req.method !== 'POST') {
       next();
       return;
     }
     let body = '';
-    req.on('data', (chunk: Buffer) => {
+    req.on('data', (chunk: { toString: (encoding: string) => string }) => {
       body += chunk.toString('utf8');
       if (body.length > 262144) {
         res.statusCode = 413;
