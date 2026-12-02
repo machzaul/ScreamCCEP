@@ -32,6 +32,7 @@ export function OperatorPage() {
   const [audienceState, setAudienceState] = useState<SyncedAudienceState | null>(null);
   const [lastSyncAt, setLastSyncAt] = useState<number>(0);
   const channelRef = useRef<TabSyncChannel | null>(null);
+  const localEditUntilRef = useRef<number>(0);
 
   useEffect(() => {
     document.body.classList.add('op');
@@ -51,7 +52,9 @@ export function OperatorPage() {
     const onMessage = (event: MessageEvent<SyncToOperatorMessage>) => {
       if (event.data?.type === 'STATE_SYNC') {
         setAudienceState(event.data.payload);
-        setLocalConfig(event.data.payload.config);
+        if (Date.now() > localEditUntilRef.current) {
+          setLocalConfig(event.data.payload.config);
+        }
         setLastSyncAt(Date.now());
       }
     };
@@ -76,6 +79,7 @@ export function OperatorPage() {
 
   const handleUpdateConfig = useCallback(
     (patch: Partial<OperatorConfig>) => {
+      localEditUntilRef.current = Date.now() + 800;
       setLocalConfig((prev) => {
         const next = { ...prev, ...patch };
         saveOperatorConfig(next);
@@ -88,6 +92,7 @@ export function OperatorPage() {
 
   const handleApplyPreset = useCallback(
     (presetId: Exclude<EnvironmentPresetId, 'CUSTOM'>) => {
+      localEditUntilRef.current = Date.now() + 800;
       const preset = ENVIRONMENT_PRESETS[presetId];
       handleUpdateConfig({
         presetId,
@@ -102,13 +107,14 @@ export function OperatorPage() {
   );
 
   const handleResetConfig = useCallback(() => {
+    localEditUntilRef.current = Date.now() + 800;
     saveOperatorConfig(DEFAULT_OPERATOR_CONFIG);
     setLocalConfig(DEFAULT_OPERATOR_CONFIG);
     postToAudience({ type: 'RESET_CONFIG' });
   }, [postToAudience]);
 
   const isAudienceOnline = audienceState !== null && Date.now() - lastSyncAt < 5000;
-  const activeConfig = audienceState?.config ?? localConfig;
+  const activeConfig = localConfig;
   const telemetry = audienceState?.telemetry ?? EMPTY_TELEMETRY;
   const sessionState = audienceState?.sessionState ?? 'IDLE';
 

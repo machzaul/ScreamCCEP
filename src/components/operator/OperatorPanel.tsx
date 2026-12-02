@@ -118,7 +118,7 @@ export function OperatorPanel({
 }: OperatorPanelProps) {
   const [confirmReset, setConfirmReset] = useState(false);
   const [lanIps, setLanIps] = useState<string[]>([]);
-  const [copiedUrl, setCopiedUrl] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<'audience' | 'operator' | null>(null);
 
   useEffect(() => {
     if (!isOpen || typeof fetch === 'undefined') return;
@@ -146,23 +146,26 @@ export function OperatorPanel({
   }, [isOpen]);
 
   useEffect(() => {
-    if (!copiedUrl) return;
-    const id = window.setTimeout(() => setCopiedUrl(false), 2000);
+    if (!copiedKey) return;
+    const id = window.setTimeout(() => setCopiedKey(null), 2000);
     return () => window.clearTimeout(id);
-  }, [copiedUrl]);
+  }, [copiedKey]);
 
-  const operatorLanUrl = (() => {
-    if (typeof window === 'undefined') return '/?view=operator';
+  const baseOrigin = (() => {
+    if (typeof window === 'undefined') return '';
     const portSuffix = window.location.port ? `:${window.location.port}` : '';
     const primaryIp = lanIps[0];
     if (primaryIp) {
-      return `${window.location.protocol}//${primaryIp}${portSuffix}/?view=operator`;
+      return `${window.location.protocol}//${primaryIp}${portSuffix}`;
     }
-    return `${window.location.origin}/?view=operator`;
+    return window.location.origin;
   })();
 
-  const handleCopyLanUrl = () => {
-    navigator.clipboard?.writeText(operatorLanUrl).then(() => setCopiedUrl(true)).catch(() => {});
+  const audienceLanUrl = `${baseOrigin}/`;
+  const operatorLanUrl = `${baseOrigin}/?view=operator`;
+
+  const handleCopyUrl = (key: 'audience' | 'operator', url: string) => {
+    navigator.clipboard?.writeText(url).then(() => setCopiedKey(key)).catch(() => {});
   };
 
   useEffect(() => {
@@ -244,21 +247,38 @@ export function OperatorPanel({
         )}
       </div>
 
-      {/* LAN Operator URL Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3a1418] bg-[#0d0204] px-5 py-2 text-xs">
-        <div className="flex min-w-0 items-center gap-2">
-          <Wifi className="h-3.5 w-3.5 shrink-0 text-[#22d36b]" />
-          <span className="shrink-0 font-bold text-[#b3a8a9] uppercase">URL Operator LAN:</span>
-          <code className="truncate font-mono text-[#ffc93c] select-all">{operatorLanUrl}</code>
+      {/* LAN Links Bar */}
+      <div className="space-y-1.5 border-b border-[#3a1418] bg-[#0d0204] px-5 py-2.5 text-xs">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <Wifi className="h-3.5 w-3.5 shrink-0 text-[#22d36b]" />
+            <span className="shrink-0 font-bold text-[#b3a8a9] uppercase">Audience (LED):</span>
+            <code className="truncate font-mono text-[#7dd3fc] select-all">{audienceLanUrl}</code>
+          </div>
+          <button
+            type="button"
+            onClick={() => handleCopyUrl('audience', audienceLanUrl)}
+            className="flex shrink-0 items-center gap-1 rounded border border-[#5a1d24] bg-[#22080c] px-2 py-0.5 text-[11px] font-bold text-[#f4eded] uppercase hover:border-[#e4000f]"
+          >
+            {copiedKey === 'audience' ? <Check className="h-3 w-3 text-[#22d36b]" /> : <Copy className="h-3 w-3" />}
+            <span>{copiedKey === 'audience' ? 'Copied' : 'Copy'}</span>
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={handleCopyLanUrl}
-          className="flex shrink-0 items-center gap-1 rounded border border-[#5a1d24] bg-[#22080c] px-2 py-1 text-[11px] font-bold text-[#f4eded] uppercase hover:border-[#e4000f]"
-        >
-          {copiedUrl ? <Check className="h-3 w-3 text-[#22d36b]" /> : <Copy className="h-3 w-3" />}
-          <span>{copiedUrl ? 'Copied' : 'Copy'}</span>
-        </button>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <Wifi className="h-3.5 w-3.5 shrink-0 text-[#ffc93c]" />
+            <span className="shrink-0 font-bold text-[#b3a8a9] uppercase">Operator (LAN):</span>
+            <code className="truncate font-mono text-[#ffc93c] select-all">{operatorLanUrl}</code>
+          </div>
+          <button
+            type="button"
+            onClick={() => handleCopyUrl('operator', operatorLanUrl)}
+            className="flex shrink-0 items-center gap-1 rounded border border-[#5a1d24] bg-[#22080c] px-2 py-0.5 text-[11px] font-bold text-[#f4eded] uppercase hover:border-[#e4000f]"
+          >
+            {copiedKey === 'operator' ? <Check className="h-3 w-3 text-[#22d36b]" /> : <Copy className="h-3 w-3" />}
+            <span>{copiedKey === 'operator' ? 'Copied' : 'Copy'}</span>
+          </button>
+        </div>
       </div>
 
       {/* Scrollable Body */}
