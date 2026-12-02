@@ -11,9 +11,9 @@ if not exist "dist\index.html" (
 echo ============================================
 echo   SCREAM METER - Starting Local Server
 echo ============================================
-echo Launching offline-ready server on http://localhost:4173 ...
+echo Launching offline-ready server on http://localhost:4173 (LAN enabled) ...
 
-start "SCREAM_METER_SERVER" /min cmd /c "npx.cmd vite preview --host localhost --port 4173 --strictPort"
+start "SCREAM_METER_SERVER" /min cmd /c "npx.cmd vite preview --host 0.0.0.0 --port 4173 --strictPort"
 
 timeout /t 2 /nobreak >nul
 
